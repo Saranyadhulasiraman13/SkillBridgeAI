@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prep & Deploy Portal | Account-Ready Associates</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <!-- Chart.js for clean readiness & skill gap charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-logo">PD</div>
+      <div>
+        <div class="brand-title">Prep &amp; Deploy</div>
+        <div class="brand-subtitle">Associate Readiness Portal</div>
+      </div>
+    </div>
+
+    <nav class="nav-menu">
+      <div class="nav-section-label">Overview</div>
+      <button class="nav-item active" data-module="dashboard">Dashboard</button>
+
+      <div class="nav-section-label">Configuration &amp; Profiles</div>
+      <button class="nav-item" data-module="accounts">Account Configuration</button>
+      <button class="nav-item" data-module="associates">Associate Profile</button>
+
+      <div class="nav-section-label">Preparation Pipeline</div>
+      <button class="nav-item" data-module="skill-gap">Skill Gap Analysis</button>
+      <button class="nav-item" data-module="learning">Quick Learning</button>
+      <button class="nav-item" data-module="assessment">Technical Assessment</button>
+      <button class="nav-item" data-module="interview">Mock Interview</button>
+
+      <div class="nav-section-label">Deployment</div>
+      <button class="nav-item" data-module="report">Readiness Report</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div>AI-Powered Rule Engine v1.0</div>
+      <div>SQLite + FastAPI Portal</div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">&#9776;</button>
+        <h1 class="page-heading" id="pageHeading">Dashboard</h1>
+        <span class="loading-indicator" id="loadingIndicator">Loading...</span>
+      </div>
+      <div class="topbar-right">
+        <div class="active-associate-box">
+          <label for="globalAssociateSelect">Active Associate:</label>
+          <select id="globalAssociateSelect"></select>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <!-- MODULE 1: DASHBOARD -->
+      <section id="module-dashboard" class="module-section active">
+        <div class="kpi-grid" id="dashboardKpis"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Associate Readiness Status</div>
+                <div class="card-subtitle">Ready vs. Needs Improvement</div>
+              </div>
+            </div>
+            <div class="chart-box">
+              <canvas id="readinessChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Assessment &amp; Overall Performance</div>
+                <div class="card-subtitle">Scores across registered associates</div>
+              </div>
+            </div>
+            <div class="chart-box">
+              <canvas id="performanceChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Recent Assessment Activities</div>
+              <div class="card-subtitle">Latest technical assessment submissions</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="refreshDashboardBtn">Refresh</button>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Associate</th>
+                  <th>Client Account</th>
+                  <th>Score</th>
+                  <th>Correct / Total</th>
+                  <th>Account Pass Mark</th>
+                  <th>Status</th>
+                  <th>Submitted At</th>
+                </tr>
+              </thead>
+              <tbody id="recentActivitiesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODULE 2: ACCOUNT CONFIGURATION (ADMIN) -->
+      <section id="module-accounts" class="module-section">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" id="accountFormTitle">Create Client Account</div>
+              <div class="card-subtitle">Configure technology requirements and pass mark for a client account</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="resetAccountFormBtn" style="display:none;">Cancel Edit</button>
+          </div>
+          <form id="accountForm">
+            <input type="hidden" id="accountIdInput" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="accountNameInput">Account Name *</label>
+                <input type="text" id="accountNameInput" placeholder="e.g., ABC Banking" required />
+              </div>
+              <div class="form-group">
+                <label for="accountPassMarkInput">Pass Mark (%) *</label>
+                <input type="number" id="accountPassMarkInput" min="0" max="100" step="1" value="70" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="accountDescInput">Account Description *</label>
+              <textarea id="accountDescInput" rows="2" placeholder="Describe the client project and expectations..." required></textarea>
+            </div>
+
+            <div class="form-group">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <label style="margin:0;">Required Technologies</label>
+                <button type="button" class="btn btn-secondary btn-sm" id="addAccountReqBtn">+ Add Technology</button>
+              </div>
+              <div id="accountReqsContainer"></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="saveAccountBtn">Save Client Account</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Configured Client Accounts</div>
+              <div class="card-subtitle">View, edit, or delete client accounts</div>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Account Name</th>
+                  <th>Description</th>
+                  <th>Required Technologies</th>
+                  <th>Pass Mark</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="accountsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODULE 3: ASSOCIATE PROFILE -->
+      <section id="module-associates" class="module-section">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title" id="associateFormTitle">Register Associate Profile</div>
+                <div class="card-subtitle">Enter details, select target client account, and add technical skills</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="resetAssociateFormBtn" style="display:none;">New Associate</button>
+            </div>
+            <form id="associateForm">
+              <input type="hidden" id="associateIdInput" />
+              <div class="form-group">
+                <label for="assocNameInput">Full Name *</label>
+                <input type="text" id="assocNameInput" placeholder="e.g., Sneha Patel" required />
+              </div>
+              <div class="form-group">
+                <label for="assocEmailInput">Company Email *</label>
+                <input type="email" id="assocEmailInput" placeholder="e.g., sneha.patel@company.com" required />
+              </div>
+              <div class="form-group">
+                <label for="assocAccountSelect">Target Client Account</label>
+                <select id="assocAccountSelect"></select>
+              </div>
+
+              <div class="form-group">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                  <label style="margin:0;">Technical Skills</label>
+                  <button type="button" class="btn btn-secondary btn-sm" id="addAssocSkillBtn">+ Add Skill</button>
+                </div>
+                <div id="assocSkillsContainer"></div>
+              </div>
+
+              <button type="submit" class="btn btn-primary" id="saveAssociateBtn">Save Profile</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Selected Account Requirements</div>
+                <div class="card-subtitle">Expected skills and pass mark for the chosen client account</div>
+              </div>
+            </div>
+            <div id="selectedAccountPreview"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Registered Associates</div>
+              <div class="card-subtitle">Click Edit to update profile or Select to make active across the portal</div>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Client Account</th>
+                  <th>Skills</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="associatesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODULE 4: SKILL GAP ANALYSIS -->
+      <section id="module-skill-gap" class="module-section">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Skill Gap Analysis</div>
+              <div class="card-subtitle" id="skillGapSubtitle">Comparing associate proficiency against client account requirements</div>
+            </div>
+            <button class="btn btn-primary btn-sm" id="goToLearningBtn">Go to Recommended Learning</button>
+          </div>
+
+          <div id="skillGapSummary"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Technology Match Breakdown</div>
+            </div>
+            <div id="skillGapBars"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Required vs. Associate Proficiency Chart</div>
+            </div>
+            <div class="chart-box">
+              <canvas id="skillGapChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODULE 5: QUICK LEARNING -->
+      <section id="module-learning" class="module-section">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Quick Learning &amp; Recommended Resources</div>
+              <div class="card-subtitle">Resources matching your weak/missing skills are highlighted at the top</div>
+            </div>
+            <div id="learningProgressSummary" class="badge badge-info">0 / 0 Completed</div>
+          </div>
+          <div class="grid-3" id="learningResourcesGrid"></div>
+        </div>
+      </section>
+
+      <!-- MODULE 6: TECHNICAL ASSESSMENT -->
+      <section id="module-assessment" class="module-section">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Technical Assessment</div>
+              <div class="card-subtitle" id="assessmentSubtitle">Multiple-choice assessment tailored to your selected client account</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="reloadAssessmentBtn">Start / Retake Assessment</button>
+          </div>
+
+          <div id="assessmentResultBox" style="display:none; margin-bottom:20px;"></div>
+          <form id="assessmentForm">
+            <div id="assessmentQuestionsContainer"></div>
+            <button type="submit" class="btn btn-primary" id="submitAssessmentBtn" style="display:none;">Submit Assessment</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Past Assessment Attempts</div>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Account</th>
+                  <th>Score</th>
+                  <th>Correct / Total</th>
+                  <th>Result</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="assessmentHistoryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODULE 7: MOCK INTERVIEW -->
+      <section id="module-interview" class="module-section">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Associate Mock Interview</div>
+                <div class="card-subtitle">Answer technical questions for your selected client account</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="loadInterviewQuestionsBtn">Load Questions</button>
+            </div>
+            <form id="mockInterviewForm">
+              <div id="interviewQuestionsContainer"></div>
+              <button type="submit" class="btn btn-primary" id="submitInterviewBtn" style="display:none;">Submit Mock Interview</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Trainer Review &amp; Evaluation Queue</div>
+                <div class="card-subtitle">Review submitted answers, assign a score (0–100), and provide feedback</div>
+              </div>
+            </div>
+            <div id="interviewSubmissionsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODULE 8: READINESS REPORT -->
+      <section id="module-report" class="module-section">
+        <div class="card no-print">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <div class="card-title">Deployment Readiness Report</div>
+              <div class="card-subtitle">Scoring Rule: Overall = (Assessment × 0.6) + (Mock Interview × 0.4)</div>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button class="btn btn-secondary" id="refreshReportBtn">Recalculate Report</button>
+              <button class="btn btn-primary" id="printReportBtn">Print Report</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="readinessReportContainer"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Frontend Scripts -->
+  <script src="/js/api.js"></script>
+  <script src="/js/app.js"></script>
+  <script src="/js/dashboard.js"></script>
+  <script src="/js/accounts.js"></script>
+  <script src="/js/associates.js"></script>
+  <script src="/js/skill_gap.js"></script>
+  <script src="/js/assessment.js"></script>
+  <script src="/js/interview.js"></script>
+  <script src="/js/report.js"></script>
+</body>
+</html>
