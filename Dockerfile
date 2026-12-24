@@ -1,12 +1,13 @@
+
 FROM python:3.11-slim
 
 WORKDIR /app
 
-COPY ["Docker Project/requirements.txt", "./requirements.txt"]
+COPY ["Docker Project/requirements.txt", "requirements.txt"]
 
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY ["Docker Project/", "./"]
+COPY ["Docker Project/", "."]
 
 EXPOSE 8000
 
